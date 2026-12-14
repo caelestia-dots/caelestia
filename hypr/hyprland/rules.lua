@@ -137,10 +137,10 @@ tagged_rule(xwl_popup_tag, {
 -- Special workspaces
 tagged_rule(system_monitor_tag, { "btop" }, "class")
 tagged_rule(music_player_tag, {
-    "feishin|Supersonic|Plexamp",                                  -- Self hosted
-    "Spotify",                                                     -- Spotify
-    "Cider",                                                       -- Apple music
-    "com.github.th-ch.youtube-music|com-maxrave-simpmusic-MainKt", -- YouTube music
+    "feishin|Supersonic|Plexamp",                                            -- Self hosted
+    "Spotify",                                                               -- Spotify
+    "Cider",                                                                 -- Apple music
+    "com.github.th-ch.youtube-music|com-maxrave-simpmusic-MainKt|Metrolist", -- YouTube music
 }, "class")
 tagged_rule(music_player_tag, {
     "Spotify|Spotify Free" -- Spotify wayland, it has no class for some reason
