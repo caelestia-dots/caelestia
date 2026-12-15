@@ -5,12 +5,12 @@ return {
     ---- HYPRLAND ----
     ------------------
 
-    -- Apps
-    terminal                   = "foot",
-    browser                    = "firefox",
-    editor                     = "codium",
-    fileExplorer               = "thunar",
-    audioSettings              = "pwvucontrol",
+    -- Apps (deprecated in favour of config.json)
+    terminal                   = "caelestia app terminal",
+    browser                    = "caelestia app browser",
+    editor                     = "caelestia app editor",
+    fileExplorer               = "caelestia app fileExplorer",
+    audioSettings              = "caelestia app audioSettings",
 
     -- Touchpad
     touchpadDisableTyping      = true,

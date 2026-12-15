@@ -52,6 +52,22 @@ if type(overrides) == "table" then
     for k, v in pairs(overrides) do
         vars[k] = v
     end
+
+    for k in "terminal", "browser", "editor", "fileExplorer", "audioSettings" do
+        if vars[k] ~= nil then
+            hl.notification.create({
+                text    = k .. " is a deprecated option. Use config.json instead.",
+                timeout = 5000,
+                icon    = "warning",
+            })
+        end
+    end
+elseif overrides ~= nil then
+    hl.notification.create({
+        text    = "hypr-vars.lua does not return a table. Variable overrides will be ignored.",
+        timeout = 5000,
+        icon    = "error",
+    })
 end
 
 -- Default monitor conf
