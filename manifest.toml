@@ -100,7 +100,7 @@ default = ["gtk", "qt", "starship", "fonts", "fastfetch"]
 
 [[groups.members]]
 name = "gtk"
-packages = ["adw-gtk-theme", "papirus-icon-theme", "papirus-folders"]
+packages = ["adw-gtk-theme", "papirus-icon-theme", "papirus-folders", "dconf"]
 
 [[groups.members]]
 name = "qt"
@@ -260,7 +260,7 @@ default = []
 
 [[groups.members]]
 name = "equibop"
-packages = ["equibop-bin"]
+packages = ["equibop-bin", "dart-sass"]
 
 # --- System ---
 
