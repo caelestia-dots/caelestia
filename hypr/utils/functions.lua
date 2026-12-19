@@ -207,28 +207,73 @@ local function shell_join(argv) -- uhh praise danny for this
     return table.concat(quoted, " ")
 end
 
+-- Read the shell's default media player (Nexus -> Services). Returns nil
+-- when unset ("Auto"), the file is missing, or it fails to parse.
+local function shell_default_player()
+    local f = io.open(config_dir .. "/caelestia/shell.json", "r")
+    if not f then return nil end
+    local content = f:read("*a")
+    f:close()
+    local ok, conf = pcall(json.decode, content)
+    if ok and type(conf) == "table" and type(conf.services) == "table" then
+        local p = conf.services.defaultPlayer
+        if type(p) == "string" and p ~= "" then return p end
+    end
+    return nil
+end
+
+-- Point the music workspace at the shell's default player: keep the
+-- matching toggle app enabled and disable the others. Players without a
+-- toggle entry (e.g. picked in Nexus but not part of the defaults) get a
+-- synthesized entry from their name: "Vibratunes" -> command
+-- { "vibratunes" }, matched by class/title. No-op when unset.
+local function sync_music_player(config)
+    local player = shell_default_player()
+    if not player or not config.music then return end
+
+    local wanted = player:lower():gsub("%s+", "")
+    local matched = false
+    for name, app in pairs(config.music) do
+        if name:lower():gsub("%s+", "") == wanted then
+            app.enable = true
+            matched = true
+        else
+            app.enable = false
+        end
+    end
+
+    if not matched then
+        config.music[wanted] = {
+            enable  = true,
+            match   = { { class = wanted }, { initial_title = player } },
+            command = { wanted },
+            move    = true,
+        }
+    end
+end
+
 -- Merge user config with defaults
 local function load_toggle_config()
     local config = default_config()
 
     local user_file = io.open(config_dir .. "/caelestia/cli.json", "r") -- CLI config
-    if not user_file then
-        return config
+    if user_file then
+        local content = user_file:read("*a")
+        user_file:close()
+
+        local recognized, conf_or_error = pcall(json.decode, content)
+        if recognized and type(conf_or_error) == "table" then
+            merge(config, conf_or_error.toggles or {})
+        else
+            -- Invalid cli.json: notify and fall back to defaults.
+            -- conf_or_error holds the parse error (string) or a non-table value on success.
+            local reason = recognized and "Expected a JSON object" or tostring(conf_or_error):gsub("^.-:%d+: ", "")
+            hl.exec_cmd("caelestia shell toaster error " ..
+                shell_join({ "Failed to parse CLI config", reason }) .. " error")
+        end
     end
 
-    local content = user_file:read("*a")
-    user_file:close()
-
-    local recognized, conf_or_error = pcall(json.decode, content)
-    if recognized and type(conf_or_error) == "table" then
-        merge(config, conf_or_error.toggles or {})
-    else
-        -- Invalid cli.json: notify and fall back to defaults.
-        -- conf_or_error holds the parse error (string) or a non-table value on success.
-        local reason = recognized and "Expected a JSON object" or tostring(conf_or_error):gsub("^.-:%d+: ", "")
-        hl.exec_cmd("caelestia shell toaster error " ..
-            shell_join({ "Failed to parse CLI config", reason }) .. " error")
-    end
+    sync_music_player(config)
 
     return config
 end
