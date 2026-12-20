@@ -162,7 +162,7 @@ create_bind(vars.kbAudioSettings, hl.dsp.exec_cmd(vars.audioSettings))
 
 -- Utilities
 create_bind(vars.kbScreenshot, hl.dsp.exec_cmd("caelestia screenshot screen"), locked)
-create_bind(vars.kbScreenshotRegion, hl.dsp.global("caelestia screenshot region -e"))
+create_bind(vars.kbScreenshotRegion, hl.dsp.exec_cmd("caelestia screenshot region -e"))
 create_bind(vars.kbRecord, hl.dsp.exec_cmd("caelestia record toggle"))
 create_bind(vars.kbRecordSound, hl.dsp.exec_cmd("caelestia record toggle -s"))
 create_bind(vars.kbRecordRegion, hl.dsp.exec_cmd("caelestia record toggle -r"))
