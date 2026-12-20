@@ -5,9 +5,9 @@ packages = ["caelestia-shell", "caelestia-cli"]
 [hooks]
 post_install = [
     "test -f ${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/scheme.json || caelestia scheme set -n caelestia",
-    "caelestia shell -d >/dev/null",
+    "caelestia shell start -d",
 ]
-post_update = ["caelestia shell -r -d >/dev/null"]
+post_update = ["caelestia shell restart -d"]
 
 # --- AUR helper ---
 
