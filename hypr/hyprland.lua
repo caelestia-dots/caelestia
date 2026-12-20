@@ -53,7 +53,14 @@ if type(overrides) == "table" then
         vars[k] = v
     end
 
-    for k in "terminal", "browser", "editor", "fileExplorer", "audioSettings" do
+    local deprecated = {
+        "terminal",
+        "browser",
+        "editor",
+        "fileExplorer",
+        "audioSettings",
+    }
+    for _, k in ipairs(deprecated) do
         if vars[k] ~= nil then
             hl.notification.create({
                 text    = k .. " is a deprecated option. Use config.json instead.",
