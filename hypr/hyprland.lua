@@ -61,7 +61,7 @@ if type(overrides) == "table" then
         "audioSettings",
     }
     for _, k in ipairs(deprecated) do
-        if vars[k] ~= nil then
+        if overrides[k] ~= nil then
             hl.notification.create({
                 text    = k .. " is a deprecated option. Use config.json instead.",
                 timeout = 5000,
