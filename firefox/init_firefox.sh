@@ -19,3 +19,12 @@ done
 
 kill "$ff_pid" 2>/dev/null
 wait "$ff_pid" 2>/dev/null
+
+# Copy userChrome.css and user.js to default profile(s)
+src_dir="$(dirname "${BASH_SOURCE[0]}")"
+for profile in "${HOME}"/.mozilla/firefox/*.default*/; do
+    [[ -d "$profile" ]] || continue
+    mkdir -p "${profile}chrome"
+    cp "${src_dir}/userChrome.css" "${profile}chrome/userChrome.css"
+    cp "${src_dir}/user.js" "${profile}user.js"
+done

@@ -1,141 +1,288 @@
+version = 1
+
 packages = ["caelestia-shell", "caelestia-cli"]
+
+[hooks]
 post_install = [
     "test -f ${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/scheme.json || caelestia scheme set -n caelestia",
-    "caelestia shell -d >/dev/null",
+    "caelestia shell start -d",
 ]
-post_update = ["caelestia shell -r -d >/dev/null"]
+post_update = ["caelestia shell restart -d"]
 
-# --- Core components ---
+# --- AUR helper ---
 
-[[components]]
+[[groups]]
+name = "aur_helper"
+label = "AUR helper"
+default = ["paru"]
+min = 1
+max = 1
+
+[[groups.members]]
+name = "paru"
+packages = ["paru"]
+
+[[groups.members]]
+name = "yay"
+packages = ["yay"]
+
+# --- Compositor ---
+
+[[groups]]
+name = "compositor"
+label = "Compositor"
+default = ["hypr"]
+min = 1
+max = 1
+
+[[groups.members]]
 name = "hypr"
-default = true
 packages = [
     "hyprland",
     "xdg-desktop-portal-hyprland",
     "xdg-desktop-portal-gtk",
     "ttf-jetbrains-mono-nerd",
 ]
-post_install = [
+hooks.post_enable = [
     "mkdir -p ${XDG_CONFIG_HOME:-$HOME/.config}/caelestia",
-    "hyprctl reload >/dev/null"
+    "hyprctl reload >/dev/null",
 ]
-post_update = [
+hooks.post_update = [
     "mkdir -p ${XDG_CONFIG_HOME:-$HOME/.config}/caelestia",
-    "hyprctl reload >/dev/null"
+    "hyprctl reload >/dev/null",
 ]
-[[components.entries]]
+[[groups.members.entries]]
 src = "hypr"
 dest = "$XDG_CONFIG_HOME/hypr"
 
-[[components]]
+# --- Shell ---
+
+[[groups]]
+name = "shell"
+label = "Shell"
+app = "shell"
+default = ["fish"]
+
+[[groups.members]]
 name = "fish"
-default = true
 packages = ["fish", "eza", "zoxide", "direnv"]
-post_install = [
+exec = ["fish"]
+hooks.post_enable = [
     "mkdir -p ${XDG_CONFIG_HOME:-$HOME/.config}/caelestia",
     "touch ${XDG_CONFIG_HOME:-$HOME/.config}/caelestia/user-config.fish",
 ]
-[[components.entries]]
+[[groups.members.entries]]
 src = "fish"
 dest = "$XDG_CONFIG_HOME/fish"
 
-[[components]]
+# --- Terminal ---
+
+[[groups]]
+name = "terminal"
+label = "Terminal"
+app = "terminal"
+default = ["foot"]
+
+[[groups.members]]
 name = "foot"
-default = true
 packages = ["foot", "fish", "ttf-jetbrains-mono-nerd"]
-[[components.entries]]
+exec = ["foot"]
+[[groups.members.entries]]
 src = "foot"
 dest = "$XDG_CONFIG_HOME/foot"
 
-[[components]]
-name = "fastfetch"
-default = true
-packages = ["fastfetch"]
-[[components.entries]]
-src = "fastfetch"
-dest = "$XDG_CONFIG_HOME/fastfetch"
+# --- Theming ---
 
-[[components]]
-name = "btop"
-default = true
-packages = ["btop"]
-post_install = ["killall -USR2 btop 2>/dev/null || true"]
-post_update = ["killall -USR2 btop 2>/dev/null || true"]
-[[components.entries]]
-src = "btop"
-dest = "$XDG_CONFIG_HOME/btop"
+[[groups]]
+name = "theming"
+label = "Theming"
+default = ["gtk", "qt", "starship", "fonts", "fastfetch"]
 
-[[components]]
-name = "micro"
-default = true
-packages = ["micro"]
-[[components.entries]]
-src = "micro"
-dest = "$XDG_CONFIG_HOME/micro"
+[[groups.members]]
+name = "gtk"
+packages = ["adw-gtk-theme", "papirus-icon-theme", "papirus-folders", "dconf"]
 
-[[components]]
-name = "thunar"
-default = true
-packages = ["thunar"]
-[[components.entries]]
-src = "thunar"
-dest = "$XDG_CONFIG_HOME/Thunar"
+[[groups.members]]
+name = "qt"
+packages = ["qtengine", "darkly-bin", "papirus-icon-theme", "papirus-folders"]
 
-[[components]]
+[[groups.members]]
 name = "starship"
-default = true
 packages = ["starship"]
-[[components.entries]]
+[[groups.members.entries]]
 src = "starship.toml"
 dest = "$XDG_CONFIG_HOME/starship.toml"
 
-[[components]]
+[[groups.members]]
+name = "fonts"
+packages = ["noto-fonts", "noto-fonts-cjk", "noto-fonts-emoji"]
+
+[[groups.members]]
+name = "fastfetch"
+packages = ["fastfetch"]
+[[groups.members.entries]]
+src = "fastfetch"
+dest = "$XDG_CONFIG_HOME/fastfetch"
+
+# --- System monitor ---
+
+[[groups]]
+name = "sysmon"
+label = "System monitor"
+default = ["btop"]
+
+[[groups.members]]
+name = "btop"
+packages = ["btop"]
+hooks.post_enable = ["killall -USR2 btop 2>/dev/null || true"]
+hooks.post_update = ["killall -USR2 btop 2>/dev/null || true"]
+[[groups.members.entries]]
+src = "btop"
+dest = "$XDG_CONFIG_HOME/btop"
+
+# --- Editor ---
+
+[[groups]]
+name = "editor"
+label = "Editor"
+app = "editor"
+default = ["micro"]
+
+[[groups.members]]
+name = "micro"
+packages = ["micro"]
+exec = ["caelestia", "app", "-e", "terminal", "micro"]
+[[groups.members.entries]]
+src = "micro"
+dest = "$XDG_CONFIG_HOME/micro"
+
+[[groups.members]]
+name = "vscodium"
+packages = ["vscodium-bin", "vscodium-bin-marketplace"]
+exec = ["codium"]
+hooks.post_enable = [
+    "codium --install-extension $CAELESTIA_DOTS/vscode/caelestia-vscode-integration/caelestia-vscode-integration-*.vsix",
+]
+[[groups.members.entries]]
+src = "vscode/settings.json"
+dest = "$XDG_CONFIG_HOME/VSCodium/User/settings.json"
+[[groups.members.entries]]
+src = "vscode/keybindings.json"
+dest = "$XDG_CONFIG_HOME/VSCodium/User/keybindings.json"
+[[groups.members.entries]]
+src = "vscode/flags.conf"
+dest = "$XDG_CONFIG_HOME/codium-flags.conf"
+
+[[groups.members]]
+name = "vscode"
+packages = ["code"]
+exec = ["code"]
+hooks.post_enable = [
+    "code --install-extension $CAELESTIA_DOTS/vscode/caelestia-vscode-integration/caelestia-vscode-integration-*.vsix",
+]
+[[groups.members.entries]]
+src = "vscode/settings.json"
+dest = "$XDG_CONFIG_HOME/Code/User/settings.json"
+[[groups.members.entries]]
+src = "vscode/keybindings.json"
+dest = "$XDG_CONFIG_HOME/Code/User/keybindings.json"
+[[groups.members.entries]]
+src = "vscode/flags.conf"
+dest = "$XDG_CONFIG_HOME/code-flags.conf"
+
+[[groups.members]]
+name = "zed"
+packages = ["zed"]
+exec = ["zeditor"]
+[[groups.members.entries]]
+src = "zed"
+dest = "$XDG_CONFIG_HOME/zed"
+
+[[groups.members]]
+name = "nvim"
+packages = ["neovim"]
+exec = ["caelestia", "app", "-e", "terminal", "nvim"]
+[[groups.members.entries]]
+src = "nvim/colors/caelestia.lua"
+dest = "$XDG_CONFIG_HOME/nvim/colors/caelestia.lua"
+[[groups.members.entries]]
+src = "nvim/lua/plugins/caelestia.lua"
+dest = "$XDG_CONFIG_HOME/nvim/lua/plugins/caelestia.lua"
+
+# --- Browser ---
+
+[[groups]]
+name = "browser"
+label = "Browser"
+app = "browser"
+default = ["firefox"]
+
+[[groups.members]]
 name = "firefox"
-default = true
 packages = ["firefox", "local:packages/caelestia-firefox-theme"]
-post_package = ["bash $CAELESTIA_DOTS/firefox/init_firefox.sh"]
-[[components.entries]]
+exec = ["firefox"]
+hooks.post_packages = ["bash $CAELESTIA_DOTS/firefox/init_firefox.sh"]
+[[groups.members.entries]]
 src = "firefox/userChrome.css"
 dest = "$HOME/.mozilla/firefox/*.default*/chrome/userChrome.css"
-[[components.entries]]
+[[groups.members.entries]]
 src = "firefox/user.js"
 dest = "$HOME/.mozilla/firefox/*.default*/user.js"
 
-[[components]]
-name = "gtk"
-default = true
-packages = ["adw-gtk-theme", "papirus-icon-theme", "papirus-folders"]
+# Zen theming doesn't currently work
+[[groups.members]]
+name = "zen"
+packages = ["zen-browser-bin"]
+exec = ["zen-browser"]
 
-[[components]]
-name = "qt"
-default = true
-packages = [
-    "qtengine",
-    "frameworkintegration", # Darkly has this as a dep but is missing it from its PKGBUILD
-    "darkly-bin",
-    "papirus-icon-theme",
-    "papirus-folders",
-]
+# --- File manager ---
 
-[[components]]
+[[groups]]
+name = "files"
+label = "File manager"
+app = "fileExplorer"
+default = ["thunar"]
+
+[[groups.members]]
+name = "thunar"
+packages = ["thunar"]
+exec = ["thunar"]
+[[groups.members.entries]]
+src = "thunar"
+dest = "$XDG_CONFIG_HOME/Thunar"
+
+# --- Chat ---
+
+[[groups]]
+name = "chat"
+label = "Chat"
+default = []
+
+[[groups.members]]
+name = "equibop"
+packages = ["equibop-bin", "dart-sass"]
+
+# --- System ---
+
+[[groups]]
+name = "system"
+label = "System"
+default = ["auth", "network", "bluetooth", "pipewire", "clipboard", "tools"]
+
+[[groups.members]]
 name = "auth"
-default = true
 packages = ["gnome-keyring", "polkit-gnome"]
 
-[[components]]
+[[groups.members]]
 name = "network"
-default = true
 packages = ["networkmanager"]
 
-[[components]]
+[[groups.members]]
 name = "bluetooth"
-default = true
 packages = ["bluez", "bluez-utils"]
 
-[[components]]
+[[groups.members]]
 name = "pipewire"
-default = true
 packages = [
     "pipewire",
     "pipewire-pulse",
@@ -146,19 +293,12 @@ packages = [
     "pwvucontrol",
 ]
 
-[[components]]
+[[groups.members]]
 name = "clipboard"
-default = true
 packages = ["wl-clipboard", "cliphist"]
 
-[[components]]
-name = "fonts"
-default = true
-packages = ["noto-fonts", "noto-fonts-cjk", "noto-fonts-emoji"]
-
-[[components]]
+[[groups.members]]
 name = "tools"
-default = true
 packages = [
     "curl",
     "git",
@@ -171,87 +311,33 @@ packages = [
     "hyprpicker",
     "xdg-user-dirs",
 ]
-post_install = ["xdg-user-dirs-update"]
+hooks.post_enable = ["xdg-user-dirs-update"]
 
-
-# --- Optional components ---
-
-[[components]]
-name = "spotify"
-packages = ["spotify", "spicetify-cli", "spicetify-marketplace-bin"]
-post_install = [
-    "spicetify config current_theme caelestia color_scheme caelestia custom_apps marketplace",
-    "spicetify apply",
-]
-[[components.entries]]
-src = "spicetify"
-dest = "$XDG_CONFIG_HOME/spicetify"
-
-[[components]]
-name = "vscodium"
-packages = ["vscodium-bin", "vscodium-bin-marketplace"]
-post_install = [
-    "codium --install-extension $CAELESTIA_DOTS/vscode/caelestia-vscode-integration/caelestia-vscode-integration-*.vsix",
-]
-[[components.entries]]
-src = "vscode/settings.json"
-dest = "$XDG_CONFIG_HOME/VSCodium/User/settings.json"
-[[components.entries]]
-src = "vscode/keybindings.json"
-dest = "$XDG_CONFIG_HOME/VSCodium/User/keybindings.json"
-[[components.entries]]
-src = "vscode/flags.conf"
-dest = "$XDG_CONFIG_HOME/codium-flags.conf"
-
-[[components]]
-name = "vscode"
-packages = ["code"]
-post_install = [
-    "code --install-extension $CAELESTIA_DOTS/vscode/caelestia-vscode-integration/caelestia-vscode-integration-*.vsix",
-]
-[[components.entries]]
-src = "vscode/settings.json"
-dest = "$XDG_CONFIG_HOME/Code/User/settings.json"
-[[components.entries]]
-src = "vscode/keybindings.json"
-dest = "$XDG_CONFIG_HOME/Code/User/keybindings.json"
-[[components.entries]]
-src = "vscode/flags.conf"
-dest = "$XDG_CONFIG_HOME/code-flags.conf"
-
-[[components]]
-name = "zed"
-packages = ["zed"]
-[[components.entries]]
-src = "zed"
-dest = "$XDG_CONFIG_HOME/zed"
-
-[[components]]
-name = "nvim"
-packages = ["neovim"]
-[[components.entries]]
-src = "nvim/colors/caelestia.lua"
-dest = "$XDG_CONFIG_HOME/nvim/colors/caelestia.lua"
-[[components.entries]]
-src = "nvim/lua/plugins/caelestia.lua"
-dest = "$XDG_CONFIG_HOME/nvim/lua/plugins/caelestia.lua"
-
-[[components]]
-name = "discord"
-packages = ["equibop-bin"]
-
-[[components]]
-name = "todoist"
-packages = ["todoist-appimage"]
-
-[[components]]
+[[groups.members]]
 name = "uwsm"
 packages = ["uwsm"]
-[[components.entries]]
+[[groups.members.entries]]
 src = "uwsm"
 dest = "$XDG_CONFIG_HOME/uwsm"
 
-# Zen theming doesn't currently work
-[[components]]
-name = "zen"
-packages = ["zen-browser-bin"]
+# --- Apps ---
+
+[[groups]]
+name = "apps"
+label = "Apps"
+default = []
+
+[[groups.members]]
+name = "spotify"
+packages = ["spotify", "spicetify-cli", "spicetify-marketplace-bin"]
+hooks.post_enable = [
+    "spicetify config current_theme caelestia color_scheme caelestia custom_apps marketplace",
+    "spicetify apply",
+]
+[[groups.members.entries]]
+src = "spicetify"
+dest = "$XDG_CONFIG_HOME/spicetify"
+
+[[groups.members]]
+name = "todoist"
+packages = ["todoist-appimage"]
