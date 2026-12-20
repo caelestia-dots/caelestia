@@ -5,12 +5,12 @@ return {
     ---- HYPRLAND ----
     ------------------
 
-    -- Apps
-    terminal                   = "foot",
-    browser                    = "firefox",
-    editor                     = "codium",
-    fileExplorer               = "thunar",
-    audioSettings              = "pwvucontrol",
+    -- Apps (deprecated in favour of config.json)
+    terminal                   = "caelestia app terminal",
+    browser                    = "caelestia app browser",
+    editor                     = "caelestia app editor",
+    fileExplorer               = "caelestia app fileExplorer",
+    audioSettings              = "caelestia app audioSettings",
 
     -- Touchpad
     touchpadDisableTyping      = true,
@@ -121,8 +121,7 @@ return {
 
     -- Utilities
     kbScreenshot               = "Print",
-    kbScreenshotFreeze         = "SUPER + SHIFT + S",
-    kbScreenshotRegion         = "SUPER + SHIFT + ALT + S",
+    kbScreenshotRegion         = "SUPER + SHIFT + S",
     kbRecord                   = "CTRL + ALT + R",
     kbRecordSound              = "SUPER + ALT + R",
     kbRecordRegion             = "SUPER + SHIFT + ALT + R",
