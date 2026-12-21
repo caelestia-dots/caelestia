@@ -226,7 +226,7 @@ local function load_toggle_config()
         -- Invalid cli.json: notify and fall back to defaults.
         -- conf_or_error holds the parse error (string) or a non-table value on success.
         local reason = recognized and "Expected a JSON object" or tostring(conf_or_error):gsub("^.-:%d+: ", "")
-        hl.exec_cmd("caelestia shell toaster error " ..
+        hl.exec_cmd("caelestia shell ipc toaster error " ..
             shell_join({ "Failed to parse CLI config", reason }) .. " error")
     end
 
