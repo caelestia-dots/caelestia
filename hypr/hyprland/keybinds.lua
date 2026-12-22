@@ -73,7 +73,7 @@ create_bind(vars.kbRestoreLock, function()
 end, locked)
 
 -- Kill/restart
-create_bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd("caelestia shell kill"), release)
+create_bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd("caelestia shell stop"), release)
 create_bind("CTRL + SUPER + ALT + R", hl.dsp.exec_cmd("caelestia shell restart -d"), release)
 
 for i = 1, 10 do
@@ -165,7 +165,7 @@ create_bind(vars.kbScreenshot, hl.dsp.exec_cmd("caelestia screenshot screen"), l
 create_bind(vars.kbScreenshotRegion, hl.dsp.exec_cmd("caelestia screenshot region -e"))
 create_bind(vars.kbRecord, hl.dsp.exec_cmd("caelestia record toggle"))
 create_bind(vars.kbRecordSound, hl.dsp.exec_cmd("caelestia record toggle -s"))
-create_bind(vars.kbRecordRegion, hl.dsp.exec_cmd("caelestia record toggle -r"))
+create_bind(vars.kbRecordRegion, hl.dsp.exec_cmd("caelestia record toggle region"))
 create_bind(vars.kbColorPicker, hl.dsp.exec_cmd("hyprpicker -a"))
 
 -- Brightness
