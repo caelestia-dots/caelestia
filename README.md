@@ -105,6 +105,20 @@ The shell’s configuration is managed by `~/.config/caelestia/shell.json`, whic
 The CLI config file (`~/.config/caelestia/cli.json`) lets you adjust the CLI’s theming and handling of special workspaces.
 You can find more information on configuring the shell and the CLI in their respective repos.
 
+### JetBrains IDEs
+
+The optional `intellij` component installs the Caelestia Islands theme for JetBrains IDEs (`caelestia install --enable-components intellij`).
+It copies `sync-intellij-theme.py` to `~/.config/caelestia/intellij/` and runs it after install and update.
+JetBrains stores installed plugins under `~/.local/share/JetBrains/<product>/`. The script writes the theme there for every JetBrains product it finds and adds a LivePlugin reloader if LivePlugin is installed.
+
+To update the theme whenever the colour scheme changes, add the script to the theme `postHook` in `~/.config/caelestia/cli.json`:
+
+```json
+"theme": {
+    "postHook": "python3 ~/.config/caelestia/intellij/sync-intellij-theme.py"
+}
+```
+
 ## Default keybinds
 
 > [!TIP]
