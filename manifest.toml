@@ -237,6 +237,14 @@ src = "nvim/lua/plugins/caelestia.lua"
 dest = "$XDG_CONFIG_HOME/nvim/lua/plugins/caelestia.lua"
 
 [[components]]
+name = "intellij"
+post_install = ["python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/caelestia/intellij/sync-intellij-theme.py\""]
+post_update = ["python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/caelestia/intellij/sync-intellij-theme.py\""]
+[[components.entries]]
+src = "intellij"
+dest = "$XDG_CONFIG_HOME/caelestia/intellij"
+
+[[components]]
 name = "discord"
 packages = ["equibop-bin"]
 
