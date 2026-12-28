@@ -4,6 +4,7 @@ firefox
 fish
 foot
 hypr
+intellij
 micro
 spicetify
 starship
