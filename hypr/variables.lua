@@ -141,6 +141,8 @@ return {
     kbClearNotifs              = "CTRL + ALT + C",
     kbShowPanels               = "SUPER + K",
     kbLock                     = "SUPER + L",
+    kbMissionControl           = "SUPER + Tab",
+    kbMissionControlCloseWs    = "SUPER + Backspace",
     kbRestoreLock              = "SUPER + ALT + L",
     kbSleep                    = "SUPER + SHIFT + L",
 

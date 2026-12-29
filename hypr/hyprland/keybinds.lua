@@ -66,6 +66,42 @@ create_bind(vars.kbClearNotifs, hl.dsp.global("caelestia:clearNotifs"), locked)
 create_bind(vars.kbShowPanels, hl.dsp.global("caelestia:showall"))
 create_bind(vars.kbLock, hl.dsp.global("caelestia:lock"))
 
+-- Mission Control
+create_bind(vars.kbMissionControl, hl.dsp.global("caelestia:missionControl"))
+create_bind(vars.kbMissionControlCloseWs, hl.dsp.global("caelestia:mcCloseWs"), { non_consuming = true })
+
+-- Mission Control drag tracking (external window drags into the overview)
+hl.bind("SUPER + mouse:272", hl.dsp.exec_cmd("qs -c caelestia ipc call windowDrag start"), { non_consuming = true })
+hl.bind("SUPER + mouse:272", hl.dsp.exec_cmd("qs -c caelestia ipc call windowDrag stop"), { release = true, non_consuming = true })
+hl.bind("mouse:272", hl.dsp.event("mc-lmb-up"), { release = true, non_consuming = true, ignore_mods = true })
+for _, key in ipairs({ "SUPER_L", "SUPER_R" }) do
+    hl.bind(key, hl.dsp.exec_cmd("qs -c caelestia ipc call windowDrag cancel"),
+        { release = true, non_consuming = true, ignore_mods = true, transparent = true })
+end
+
+-- Mission Control Shift tracking (reorder modifier while the overview is open)
+local mc_open_flag = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/caelestia-mc-open"
+local mc_shift = "qs -c caelestia ipc call missionControl setShift "
+local shift_sent = { l = false, r = false }
+for _, entry in ipairs({ { key = "Shift_L", side = "l" }, { key = "Shift_R", side = "r" } }) do
+    hl.bind(entry.key, function()
+        local f = io.open(mc_open_flag, "r")
+        if f then
+            f:close()
+            shift_sent[entry.side] = true
+            hl.dispatch(hl.dsp.exec_cmd(mc_shift .. entry.side .. " true"))
+        end
+    end, { non_consuming = true, ignore_mods = true, transparent = true })
+    hl.bind(entry.key, function()
+        local f = io.open(mc_open_flag, "r")
+        if f then f:close() end
+        if f or shift_sent[entry.side] then
+            shift_sent[entry.side] = false
+            hl.dispatch(hl.dsp.exec_cmd(mc_shift .. entry.side .. " false"))
+        end
+    end, { release = true, non_consuming = true, ignore_mods = true, transparent = true })
+end
+
 -- Restore lock
 create_bind(vars.kbRestoreLock, function()
     hl.dispatch(hl.dsp.exec_cmd("caelestia shell start -d"))
